@@ -1,40 +1,38 @@
 import type { Metadata } from "next";
-import { ContactForm } from "@/components/ContactForm";
+import Image from "next/image";
+import { SiteHeader } from "@/components/SiteHeader";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
-  title: "Contact: Book a Shoot in Sydney",
-  description: `Get in touch with Attuned Films about your next film or campaign. Email ${site.email} or call ${site.phoneDisplay}. Based in Sydney, Australia.`,
+  title: "Contact",
+  description: `Feel like collaborating? Contact Attuned Films: ${site.email}, ${site.phoneDisplay}. Based out of Sydney, Australia.`,
   alternates: { canonical: "/contact" },
   openGraph: { url: "/contact" },
 };
 
 export default function ContactPage() {
   return (
-    <div className="mx-auto max-w-[1500px] px-5 pb-24 pt-32 md:px-10">
-      <div className="grid gap-16 md:grid-cols-[2fr_3fr]">
-        <div>
-          <h1 className="font-display text-7xl leading-[0.9] tracking-wide md:text-9xl">Feel like collaborating?</h1>
-          <p className="mt-4 text-sm text-paper/80">Contact us using the form or the details below.</p>
-          <ul className="mt-10 space-y-6 text-sm">
-            <li>
-              <span className="block text-xs uppercase tracking-[0.2em] text-muted">Email</span>
-              <a href={`mailto:${site.email}`} className="text-lg italic underline-offset-4 hover:underline">{site.email}</a>
-            </li>
-            <li>
-              <span className="block text-xs uppercase tracking-[0.2em] text-muted">Phone</span>
-              <a href={`tel:${site.phoneE164}`} className="text-lg hover:underline">{site.phoneDisplay}</a>
-            </li>
-            <li>
-              <span className="block text-xs uppercase tracking-[0.2em] text-muted">Based out of</span>
-              <span className="text-lg">{site.location.display}</span>
-            </li>
-          </ul>
-        </div>
-        <div className="md:pt-6">
-          <ContactForm />
+    <section className="relative flex min-h-[100vh] flex-col bg-[var(--ink)] text-white">
+      <Image src="/images/site/contact-bg.jpg" alt="" fill priority sizes="100vw" className="object-cover" style={{ objectPosition: "67.5% 44%" }} />
+      <SiteHeader />
+      <div className="relative flex flex-1 flex-col justify-center" style={{ paddingTop: "10vmax", paddingBottom: "10vmax" }}>
+        <div className="sq ml-[calc(6vw-17px)] mr-[calc(6vw-17px)] bg-[rgba(3,3,2,0.84)] px-[34px] pb-[11px] pt-[17px] md:ml-[calc(4vw-17px)] md:mr-0 md:w-[calc(40.48vw+34px)]">
+          <h2>
+            <strong>Feel like collaborating? </strong>
+          </h2>
+          <h4>Contact us using the details below.</h4>
+          <p className="large">
+            <a href={`mailto:${site.email}`} className="!no-underline">{site.email}</a>
+            <br />
+            <a href={`tel:${site.phoneE164}`} className="!no-underline">{site.phoneDisplay}</a>
+          </p>
+          <p>
+            Based out of
+            <br />
+            Sydney, Australia.
+          </p>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

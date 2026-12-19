@@ -2,21 +2,19 @@ import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, Source_Code_Pro } from "next/font/google";
 import { JsonLd } from "@/components/JsonLd";
 import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader } from "@/components/SiteHeader";
 import { site } from "@/data/site";
 import { organizationGraph } from "@/lib/schema";
 import "./globals.css";
 
-// Same fonts as the Squarespace site (both free on Google Fonts, self-hosted by Next)
 const bebas = Bebas_Neue({ weight: "400", subsets: ["latin"], variable: "--font-bebas", display: "swap" });
-const sourceCode = Source_Code_Pro({ weight: ["400", "500"], style: ["normal", "italic"], subsets: ["latin"], variable: "--font-source-code", display: "swap" });
+const sourceCode = Source_Code_Pro({ weight: "500", subsets: ["latin"], variable: "--font-source-code", display: "swap" });
+
+/** Optional Adobe Fonts web project ID (gives the real Effra font). */
+const adobeKit = process.env.NEXT_PUBLIC_ADOBE_FONTS_KIT;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: {
-    default: `${site.name} | Sydney Video Production & Cinematography`,
-    template: `%s | ${site.name}`,
-  },
+  title: { default: site.name, template: `%s — ${site.name}` },
   description: site.description,
   alternates: { canonical: "/" },
   openGraph: {
@@ -24,22 +22,21 @@ export const metadata: Metadata = {
     locale: "en_AU",
     siteName: site.name,
     url: "/",
-    images: [{ url: "/images/brand/hero-still.jpg", width: 2000, height: 1119, alt: site.name }],
+    images: [{ url: "/images/site/header-bg.jpg", width: 1600, height: 900, alt: site.name }],
   },
   twitter: { card: "summary_large_image" },
-  icons: { icon: "/favicon.ico" },
 };
 
-export const viewport: Viewport = { themeColor: "#0b0b0b", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en-AU" className={`${bebas.variable} ${sourceCode.variable}`}>
-      <body className="min-h-dvh">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-paper focus:px-4 focus:py-2 focus:text-ink">
-          Skip to content
+      <head>{adobeKit && <link rel="stylesheet" href={`https://use.typekit.net/${adobeKit}.css`} />}</head>
+      <body>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-white focus:px-4 focus:py-2 focus:text-black">
+          Skip to Content
         </a>
-        <SiteHeader />
         <main id="main">{children}</main>
         <SiteFooter />
         <JsonLd data={organizationGraph()} />

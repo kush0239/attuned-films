@@ -1,52 +1,191 @@
 @import "tailwindcss";
 
-@theme {
-  --color-ink: #0b0b0b;
-  --color-ink-2: #141414;
-  --color-paper: #ededea;
-  --color-muted: #9a9a95;
-  --color-line: #2a2a28;
-  --color-accent: #d9cbb0;
-  --font-display: var(--font-bebas), "Bebas Neue", Impact, sans-serif;
-  --font-mono: var(--font-source-code), ui-monospace, monospace;
+/* ==========================================================================
+   FONTS
+   The live Squarespace site uses Effra (body) and Bebas Neue (headings)
+   from Adobe Fonts. Bebas Neue is identical on Google Fonts.
+   Effra is Adobe-only: set NEXT_PUBLIC_ADOBE_FONTS_KIT to load the real
+   thing. Until then Figtree is used, scaled so lines break like Effra.
+   ========================================================================== */
+@font-face {
+  font-family: "Effra Fallback";
+  src: url("/fonts/figtree-normal.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 92.7%;
+}
+@font-face {
+  font-family: "Effra Fallback";
+  src: url("/fonts/figtree-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 95.5%;
+}
+@font-face {
+  font-family: "Effra Fallback";
+  src: url("/fonts/figtree-italic.woff2") format("woff2");
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+  size-adjust: 87.3%;
+}
+@font-face {
+  font-family: "Effra Fallback";
+  src: url("/fonts/figtree-italic.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+  size-adjust: 90%;
+}
+
+/* ==========================================================================
+   DESIGN TOKENS (measured from attunedfilms.com.au)
+   ========================================================================== */
+:root {
+  --maroon: #660000;
+  --grey: #e3e3e3;
+  --ink: #030302;
+  --font-body: effra, "Effra Fallback", sans-serif;
+  --font-head: bebas-neue, var(--font-bebas), "Bebas Neue", sans-serif;
+  --font-btn: var(--font-source-code), "Source Code Pro", monospace;
+
+  /* Squarespace type unit: sizes = 1rem + k * --u */
+  --u: min(1.2343vw, 17.28px);
+  --fs-p: calc(1rem + 0.0972 * var(--u));
+  --fs-small: calc(1rem - 0.1 * var(--u));
+  --fs-large: calc(1rem + 0.875 * var(--u));
+  --fs-h1: calc(1rem + 0.4861 * var(--u));
+  --fs-h2: calc(1rem + 1.75 * var(--u));
+  --fs-h3: calc(1rem + 0.0972 * var(--u));
+  --fs-h4: calc(1rem + 0.5833 * var(--u));
+
+  /* Site gutter + layout-grid row unit */
+  --gutter: 6vw;
+  --cw: calc(100vw - 12vw);
+  --row: 24px;
+}
+@media (min-width: 768px) {
+  :root {
+    --gutter: 4vw;
+    --cw: min(1500px, calc(100vw - 8vw));
+    --row: calc(var(--cw) * 0.0215);
+  }
+}
+@media (max-width: 767px) {
+  :root {
+    --u: 1.2343vh;
+  }
 }
 
 html {
-  background: var(--color-ink);
-  color: var(--color-paper);
-  scroll-behavior: smooth;
-}
-
-body {
-  font-family: var(--font-mono);
+  background: #fff;
+  color: #000;
   -webkit-font-smoothing: antialiased;
 }
-
-::selection {
-  background: var(--color-accent);
-  color: var(--color-ink);
+body {
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: var(--fs-p);
+  line-height: 1.7;
 }
 
-/* Black-on-white client logos -> white on black. The logo strip and header
-   sit on pure black so any white logo background disappears. */
-.logo-invert {
-  filter: invert(1) grayscale(1);
+/* ==========================================================================
+   SQUARESPACE TEXT STYLES (.sq = any rich-text block)
+   ========================================================================== */
+.sq p {
+  margin: 1rem 0;
+  white-space: pre-wrap;
+}
+.sq h1,
+.sq h2,
+.sq h3,
+.sq h4 {
+  font-family: var(--font-head);
+  font-weight: 400;
+  letter-spacing: 0.09em;
+  margin: 2rem 0;
+  white-space: pre-wrap;
+}
+.sq h1 { font-size: var(--fs-h1); line-height: 1.4; }
+.sq h2 { font-size: var(--fs-h2); line-height: 1.392; }
+.sq h3 { font-size: var(--fs-h3); line-height: 1.494; }
+.sq h4 { font-size: var(--fs-h4); line-height: 1.464; }
+.sq > :first-child { margin-top: 0; }
+.sq > :last-child { margin-bottom: 0; }
+.sq strong { font-weight: 700; }
+.sq a { text-decoration: underline; text-underline-offset: 0.2em; }
+.sq ol,
+.sq ul { margin: 1rem 0; padding-left: 40px; }
+.sq ol { list-style: decimal; }
+.sq ul { list-style: disc; }
+.sq li { margin: 0 0 0.5em; }
+.sq li > p { margin: 0; }
+.sq .large { font-size: var(--fs-large); }
+.sq .small { font-size: var(--fs-small); }
+
+/* ==========================================================================
+   LAYOUT GRID (re-creates Squarespace's "fluid engine")
+   Mobile: 8 columns. Desktop (>=768px): 24 columns.
+   Column 1 and the last column are the side gutters.
+   ========================================================================== */
+.fe {
+  --g: 11px;
+  --gg: calc(var(--gutter) - var(--g));
+  --cmw: calc((1500px - var(--g) * 7) / 8);
+  display: grid;
+  position: relative;
+  grid-template-columns: minmax(var(--gg), 1fr) repeat(8, minmax(0, var(--cmw))) minmax(var(--gg), 1fr);
+  grid-template-rows: repeat(var(--rm, 1), minmax(24px, auto));
+  row-gap: var(--rgm, var(--g));
+  column-gap: var(--g);
+}
+@media (min-width: 768px) {
+  .fe {
+    --cmw: calc((1500px - var(--g) * 23) / 24);
+    grid-template-columns: minmax(var(--gg), 1fr) repeat(24, minmax(0, var(--cmw))) minmax(var(--gg), 1fr);
+    grid-template-rows: repeat(var(--rd, 1), minmax(var(--row), auto));
+    row-gap: var(--rgd, var(--g));
+  }
+}
+.fb {
+  grid-area: var(--am);
+  z-index: var(--zm, 1);
+  display: flex;
+  flex-direction: column;
+  justify-content: var(--j, flex-start);
+  min-width: 0;
+  position: relative;
+}
+.fb.hide-m { display: none; }
+@media (min-width: 768px) {
+  .fb { grid-area: var(--ad); z-index: var(--zd, 1); }
+  .fb.hide-m { display: flex; }
+  .fb.hide-d { display: none; }
+}
+.fb-line {
+  height: 1px;
+  width: 100%;
+  background: currentColor;
 }
 
-/* Logo marquee */
+/* Buttons (underline style used across the site) */
+.btn-line {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 2px solid currentColor;
+  text-decoration: none;
+}
+
+/* Home "Best Experimental Film" marquee */
 @keyframes marquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
-.marquee-track {
-  animation: marquee 60s linear infinite;
-}
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
-}
+.marquee-track { animation: marquee 30s linear infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   .marquee-track { animation: none; }
-  * { transition-duration: 0ms !important; }
 }

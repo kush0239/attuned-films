@@ -1,9 +1,7 @@
-import { faqs } from "@/data/faq";
 import { projectCover, type Project, type Video } from "@/data/projects";
-import { services } from "@/data/services";
 import { site } from "@/data/site";
 
-/** Structured data (schema.org). All nodes link up via @id into one graph. */
+/** Structured data (schema.org) for search engines. Nodes link via @id. */
 export const ids = {
   org: `${site.url}/#organization`,
   person: `${site.url}/#declan-harding`,
@@ -11,6 +9,7 @@ export const ids = {
 };
 
 export const abs = (path: string) => (path.startsWith("http") ? path : `${site.url}${path}`);
+const stripHtml = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
 export function organizationGraph() {
   return {
@@ -23,28 +22,16 @@ export function organizationGraph() {
         legalName: site.legalName,
         url: site.url,
         logo: abs("/images/brand/attuned-films-wordmark.png"),
-        image: abs("/images/brand/hero-still.jpg"),
+        image: abs("/images/site/header-bg.jpg"),
         description: site.description,
+        slogan: site.tagline,
         email: site.email,
         telephone: site.phoneE164,
-        address: {
-          "@type": "PostalAddress",
-          addressLocality: site.location.locality,
-          addressRegion: site.location.region,
-          addressCountry: site.location.country,
-        },
+        address: { "@type": "PostalAddress", addressLocality: site.location.locality, addressRegion: site.location.region, addressCountry: site.location.country },
         areaServed: site.areaServed.map((name) => ({ "@type": "Place", name })),
         founder: { "@id": ids.person },
         sameAs: Object.values(site.socials),
-        knowsAbout: ["Cinematography", "Video production", "Documentary film", "Surf film", "Brand content"],
-        hasOfferCatalog: {
-          "@type": "OfferCatalog",
-          name: "Video production services",
-          itemListElement: services.map((s) => ({
-            "@type": "Offer",
-            itemOffered: { "@type": "Service", name: s.title, description: s.description },
-          })),
-        },
+        knowsAbout: ["Cinematography", "Pre-production", "Post-production", "Video editing", "Videography", "Documentary film"],
       },
       {
         "@type": "Person",
@@ -57,77 +44,59 @@ export function organizationGraph() {
         award: "Best Experimental Film, Byron Bay International Film Festival 2026",
         sameAs: [site.socials.linkedin],
       },
-      {
-        "@type": "WebSite",
-        "@id": ids.website,
-        url: site.url,
-        name: site.name,
-        publisher: { "@id": ids.org },
-        inLanguage: "en-AU",
-      },
+      { "@type": "WebSite", "@id": ids.website, url: site.url, name: site.name, publisher: { "@id": ids.org }, inLanguage: "en-AU" },
     ],
   };
 }
 
-export function videoNode(video: Video, project: Project) {
-  return {
-    "@type": "VideoObject",
-    "@id": `${abs(`/work/${project.slug}`)}#video-${video.youtubeId}`,
-    name: video.title,
-    description: project.summary,
-    thumbnailUrl: [`https://i.ytimg.com/vi/${video.youtubeId}/maxresdefault.jpg`, abs(projectCover(project.slug))],
-    embedUrl: `https://www.youtube-nocookie.com/embed/${video.youtubeId}`,
-    contentUrl: `https://www.youtube.com/watch?v=${video.youtubeId}`,
-    ...(video.uploadDate && { uploadDate: video.uploadDate }),
-    ...(video.duration && { duration: video.duration }),
-    creator: { "@id": ids.org },
-    director: { "@id": ids.person },
-  };
+function allVideos(p: Project): Video[] {
+  const v: Video[] = [p.hero.video];
+  for (const s of p.sections) {
+    if (s.type === "videoRows") v.push(...s.items.map((i) => i.video), ...(s.grid?.videos ?? []));
+    if (s.type === "videoGrid") v.push(...s.videos);
+    if (s.type === "fullFilm") v.push(s.video);
+  }
+  return v;
 }
 
-export function projectGraph(project: Project) {
-  const url = abs(`/work/${project.slug}`);
-  const videos = [project.heroVideo, ...(project.moreVideos ?? [])].filter(Boolean) as Video[];
-  // Google requires uploadDate on VideoObject; only publish videos that have it.
-  const dated = videos.filter((v) => v.uploadDate);
+export function projectGraph(p: Project) {
+  const url = abs(p.path);
+  // Google needs uploadDate on VideoObject, so only videos that have one are listed.
+  const videos = allVideos(p).filter((v) => v.youtube && v.uploadDate);
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "CreativeWork",
         "@id": `${url}#work`,
-        name: project.title,
-        alternativeHeadline: project.projectName,
-        abstract: project.summary,
+        name: p.pageTitle,
+        abstract: p.summary,
+        description: p.info.rows.map((r) => stripHtml(r.html)).join(" "),
         url,
-        image: abs(projectCover(project.slug)),
-        dateCreated: String(project.year),
-        genre: project.type,
+        image: abs(projectCover(p)),
         creator: { "@id": ids.org },
         contributor: { "@id": ids.person },
-        ...(project.award && { award: project.award }),
-        ...(dated.length && { video: dated.map((v) => ({ "@id": `${url}#video-${v.youtubeId}` })) }),
+        ...(videos.length && { video: videos.map((v) => ({ "@id": `${url}#video-${v.youtube}` })) }),
       },
-      ...dated.map((v) => videoNode(v, project)),
+      ...videos.map((v) => ({
+        "@type": "VideoObject",
+        "@id": `${url}#video-${v.youtube}`,
+        name: v.title,
+        description: p.summary,
+        thumbnailUrl: `https://i.ytimg.com/vi/${v.youtube}/maxresdefault.jpg`,
+        embedUrl: `https://www.youtube-nocookie.com/embed/${v.youtube}`,
+        contentUrl: `https://www.youtube.com/watch?v=${v.youtube}`,
+        uploadDate: v.uploadDate,
+        ...(v.duration && { duration: v.duration }),
+        creator: { "@id": ids.org },
+      })),
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Work", item: abs("/work") },
-          { "@type": "ListItem", position: 2, name: project.title, item: url },
+          { "@type": "ListItem", position: 1, name: "Projects", item: abs("/projects") },
+          { "@type": "ListItem", position: 2, name: p.title, item: url },
         ],
       },
     ],
-  };
-}
-
-export function faqGraph() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((f) => ({
-      "@type": "Question",
-      name: f.question,
-      acceptedAnswer: { "@type": "Answer", text: f.answer },
-    })),
   };
 }

@@ -1,13 +1,16 @@
 import Link from "next/link";
+import { PageTop } from "@/components/PageTop";
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-[80svh] flex-col items-center justify-center px-5 text-center">
-      <p className="text-xs uppercase tracking-[0.3em] text-muted">404</p>
-      <h1 className="mt-2 font-display text-7xl tracking-wide md:text-9xl">Lost the shot</h1>
-      <Link href="/work" className="mt-8 border border-paper px-8 py-3 text-xs uppercase tracking-[0.25em] hover:bg-paper hover:text-ink">
-        See the work
-      </Link>
-    </div>
+    <>
+      <PageTop image="/images/site/header-bg.jpg" focal="53.8% 32.8%" />
+      <section className="sq flex min-h-[50vh] flex-col items-center justify-center bg-[var(--maroon)] px-[6vw] py-[10vmax] text-center text-white">
+        <h2>Page not found</h2>
+        <p>
+          <Link href="/projects">See past projects</Link>
+        </p>
+      </section>
+    </>
   );
 }
