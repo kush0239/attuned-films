@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Block, FluidSection, Line, Text } from "@/components/Fluid";
-import { SiteHeader } from "@/components/SiteHeader";
 import { SocialIcon, socialLinks } from "@/components/Social";
 import { YouTube } from "@/components/YouTubeFacade";
 import { logos } from "@/data/logos";
@@ -17,16 +16,8 @@ const MARQUEE = "Byron bay international film festival ~ Best Experimental Film 
 export default function HomePage() {
   return (
     <>
-      {/* 1. Banner photo with the site header over it */}
-      <FluidSection rows={[14, 8]} rowGap={[0, 0]} background={
-          <>
-            <Image src="/images/site/home-banner.jpg" alt="" fill priority sizes="100vw" className="object-cover" style={{ objectPosition: "23.6% 66.4%" }} />
-            <div className="absolute inset-x-0 top-0 z-30">
-              <SiteHeader />
-            </div>
-          </>
-        }
-      >
+      {/* 1. Banner photo (no header on the homepage, same as the live site) */}
+      <FluidSection rows={[14, 8]} rowGap={[0, 0]} background={<Image src="/images/site/home-banner.jpg" alt="" fill priority sizes="100vw" className="object-cover" style={{ objectPosition: "23.6% 66.4%" }} />}>
         <Block d="1/2/2/3" m="1/2/2/3" />
       </FluidSection>
 
