@@ -171,12 +171,14 @@ body {
 }
 
 /* Buttons (underline style used across the site) */
-.btn-line {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-bottom: 2px solid currentColor;
-  text-decoration: none;
+@layer components {
+  .btn-line {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 2px solid currentColor;
+    text-decoration: none;
+  }
 }
 
 /* Home "Best Experimental Film" marquee */

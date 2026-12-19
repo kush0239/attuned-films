@@ -40,12 +40,13 @@ export default function HomePage() {
         minHeight="33vh"
         bg="#000"
         color="#fff"
+        className="group/pp overflow-hidden"
         background={
-          <video className="absolute inset-0 h-full w-full object-cover" src="/videos/home-past-projects.mp4" poster="/videos/home-past-projects-poster.jpg" autoPlay muted loop playsInline preload="metadata" aria-hidden />
+          <video className="absolute inset-0 h-full w-full object-cover transition-[filter,transform] duration-[450ms] group-hover/pp:scale-[1.03] group-hover/pp:blur-[5px]" src="/videos/home-past-projects.mp4" poster="/videos/home-past-projects-poster.jpg" autoPlay muted loop playsInline preload="metadata" aria-hidden />
         }
       >
         <Block d="7/11/9/17" m="1/4/3/8" align="center">
-          <Link href="/projects" className="btn-line h-full w-full font-[family-name:var(--font-head)] text-[length:var(--fs-h1)] tracking-[0.4em]" style={{ padding: "0 20.8px" }}>
+          <Link href="/projects" className="btn-line h-full w-full font-[family-name:var(--font-head)] text-[length:var(--fs-h1)] tracking-[0.4em] transition-colors duration-[450ms] group-hover/pp:border-[#f5f5f0] group-hover/pp:bg-[#f5f5f0] group-hover/pp:text-[#171717]" style={{ padding: "0 20.8px" }}>
             PAST PROJECTS
           </Link>
         </Block>
